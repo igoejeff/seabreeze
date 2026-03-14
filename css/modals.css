@@ -1,0 +1,388 @@
+/* ================================================================
+   SEABREEZE ON THE DOCK — Modals: Order Online + Reservations
+   ================================================================ */
+
+/* ── SHARED MODAL BACKDROP ─────────────────────────────────────── */
+.sb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: rgba(10, 6, 2, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.sb-modal-backdrop.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.sb-modal {
+  background: #1a120a;
+  border: 1px solid rgba(196, 163, 90, 0.25);
+  border-radius: 20px;
+  max-width: 560px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 44px 40px 40px;
+  position: relative;
+  transform: translateY(28px) scale(0.96);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  opacity: 0;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(196,163,90,0.1);
+}
+.sb-modal-backdrop.open .sb-modal {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.sb-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  background: rgba(255,255,255,0.07);
+  border: none;
+  color: rgba(255,255,255,0.5);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+}
+.sb-modal-close:hover {
+  background: rgba(217,43,43,0.25);
+  color: #fff;
+}
+
+.sb-modal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--rope);
+  margin-bottom: 12px;
+}
+
+.sb-modal h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+
+.sb-modal-sub {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+
+/* ── ORDER MODAL ───────────────────────────────────────────────── */
+.order-platforms {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.order-platform-btn {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.order-platform-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+  border-radius: inherit;
+}
+.order-platform-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,0.2);
+}
+.order-platform-btn:hover::before { opacity: 1; }
+
+/* DoorDash */
+.order-platform-btn.doordash { border-color: rgba(255, 59, 48, 0.3); }
+.order-platform-btn.doordash::before { background: rgba(255, 59, 48, 0.06); }
+.order-platform-btn.doordash:hover { border-color: rgba(255, 59, 48, 0.6); background: rgba(255,59,48,0.08); }
+.platform-icon.doordash-icon { color: #FF3B30; }
+
+/* Uber Eats */
+.order-platform-btn.ubereats { border-color: rgba(6, 211, 108, 0.3); }
+.order-platform-btn.ubereats::before { background: rgba(6, 211, 108, 0.06); }
+.order-platform-btn.ubereats:hover { border-color: rgba(6, 211, 108, 0.6); background: rgba(6,211,108,0.08); }
+.platform-icon.ubereats-icon { color: #06D36C; }
+
+/* Grubhub */
+.order-platform-btn.grubhub { border-color: rgba(255, 106, 0, 0.3); }
+.order-platform-btn.grubhub::before { background: rgba(255, 106, 0, 0.06); }
+.order-platform-btn.grubhub:hover { border-color: rgba(255, 106, 0, 0.6); background: rgba(255,106,0,0.08); }
+.platform-icon.grubhub-icon { color: #FF6A00; }
+
+.platform-icon {
+  font-size: 1.8rem;
+  width: 48px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.platform-info { flex: 1; }
+.platform-name {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  display: block;
+  margin-bottom: 2px;
+}
+.platform-desc {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.45);
+}
+
+.platform-arrow {
+  color: rgba(255,255,255,0.25);
+  font-size: 0.9rem;
+  transition: transform 0.2s, color 0.2s;
+}
+.order-platform-btn:hover .platform-arrow {
+  transform: translateX(4px);
+  color: rgba(255,255,255,0.6);
+}
+
+.order-modal-footer {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.35);
+}
+.order-modal-footer a {
+  color: var(--rope);
+  text-decoration: none;
+}
+.order-modal-footer a:hover { text-decoration: underline; }
+
+/* ── RESERVATION MODAL ─────────────────────────────────────────── */
+.res-modal { max-width: 620px; }
+
+.res-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 12px;
+  padding: 5px;
+}
+.res-tab {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.45);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.res-tab.active {
+  background: var(--red);
+  color: #fff;
+}
+
+.res-panel { display: none; }
+.res-panel.active { display: block; }
+
+/* Call panel */
+.res-call-info {
+  text-align: center;
+  padding: 20px 0;
+}
+.res-phone-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(217,43,43,0.1);
+  border: 1px solid rgba(217,43,43,0.3);
+  border-radius: 16px;
+  padding: 20px 32px;
+  text-decoration: none;
+  color: #fff;
+  margin: 16px 0;
+  transition: background 0.2s, transform 0.2s;
+}
+.res-phone-display:hover {
+  background: rgba(217,43,43,0.2);
+  transform: scale(1.02);
+}
+.res-phone-icon { font-size: 1.8rem; color: var(--red); }
+.res-phone-number {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.res-hours {
+  margin-top: 20px;
+  display: grid;
+  gap: 8px;
+}
+.res-hours-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.55);
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.res-hours-row strong { color: rgba(255,255,255,0.85); }
+
+/* Form panel */
+.res-form { display: flex; flex-direction: column; gap: 16px; }
+
+.res-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.res-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.res-field label {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.5);
+}
+.res-field input,
+.res-field select,
+.res-field textarea {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  padding: 12px 14px;
+  transition: border-color 0.2s, background 0.2s;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+.res-field input::placeholder,
+.res-field textarea::placeholder { color: rgba(255,255,255,0.25); }
+.res-field input:focus,
+.res-field select:focus,
+.res-field textarea:focus {
+  border-color: var(--rope);
+  background: rgba(196,163,90,0.06);
+}
+.res-field select option { background: #1a120a; color: #fff; }
+.res-field textarea { resize: vertical; min-height: 80px; }
+
+.res-submit-btn {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--red), #b02020);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.res-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(217,43,43,0.4);
+  background: linear-gradient(135deg, #e8302e, #c02525);
+}
+.res-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.res-success {
+  display: none;
+  text-align: center;
+  padding: 30px 20px;
+}
+.res-success-icon {
+  font-size: 3rem;
+  color: #28d94f;
+  margin-bottom: 16px;
+}
+.res-success h3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.res-success p {
+  color: rgba(255,255,255,0.55);
+  font-size: 0.9rem;
+}
+
+.res-note {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.3);
+  text-align: center;
+  margin-top: 4px;
+}
+
+/* ── RESPONSIVE ────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .sb-modal { padding: 36px 24px 28px; }
+  .sb-modal h2 { font-size: 1.5rem; }
+  .res-form-row { grid-template-columns: 1fr; }
+}
